@@ -1,0 +1,268 @@
+#program 1
+
+import random
+grid=[
+    ["_","*","#"],
+    ["#","_","_"],
+    ["#","*","_"]
+]
+agent=[0,0]
+moves=[(-1,0),(1,0),(0,-1),(0,1)]
+while True:
+  for i in range(3):
+    row=[]
+    for j in range(3):
+      if [i,j]==agent:
+        row.append("A")
+      else:
+        row.append(grid[i][j])
+    print(" ".join(row))
+  print()
+  x, y=agent
+  if grid[x][y]=="*":
+    grid[x][y]="_" 
+  valid_moves=[]
+  for dx, dy in moves:
+    nx, ny =x+dx, y+dy
+    if 0<=nx<=2 and 0<=ny<=2 and grid[nx][ny]!="#":
+      valid_moves.append([nx,ny])
+  if not valid_moves:
+    print("No valid moves")
+    break 
+  agent=random.choice(valid_moves)
+  if not any("*" in row for row in grid):
+    print("All items collected. Done.")
+    break
+
+------------------------------------------------------------------------------------------------------------------------
+
+#program 2
+
+import random
+
+board=[]
+
+for i in range(3):
+  row=[]
+  for j in range(3):
+    row.append(" ")
+  board.append(row)
+
+def print_board():
+  for row in board:
+    print(" | ".join(row))
+    print("-------------")
+  print()
+
+def check_game():
+  for i in range(3):
+    if board[i][0]==board[i][1]==board[i][2]!=" " or board[0][i]==board[1][i]==board[2][i]!=" ":
+      return True
+  if board[0][0]==board[1][1]==board[2][2]!=" " or board[0][2]==board[1][1]==board[2][0]!=" ":
+    return True
+  filled=True
+  for row in board:
+    if " " in row:
+      filled=False
+      break
+  if filled:
+    return True
+  return False
+
+def play_game():
+  print("Human X, Computer O")
+  while True:
+    print_board()
+    valid_move=False
+    while not valid_move:
+      try:
+        i,j=map(int,input("Enter row and column: ").split())
+        if board[i][j]==" ":
+          board[i][j]="X"
+          valid_move=True
+        else:
+          print("Invalid move. Try again.")
+      except (ValueError, IndexError):
+        print("Invalid input. Try again.")
+    if check_game():
+      print_board()
+      print("Human wins!")
+      break
+    print("Computer's turn:")
+
+    empty=[]
+    for i in range(3):
+      for j in range(3):
+        if board[i][j]==" ":
+          empty.append([i,j])
+    i,j=random.choice(empty)
+    board[i][j]="O"
+    if check_game():
+      print_board()
+      print("Computer wins!")
+      break
+play_game()
+
+------------------------------------------------------------------------------------------------------
+
+#program3
+
+import random
+sample_space=[1,2,3,4,5,6]
+event=[2,4,6]
+prob=len(event)/len(sample_space)
+outcome=random.choice(sample_space)
+print(f"sample space: {sample_space}")
+print(f"event: {event}")
+print(f"probability of event: {prob}")
+print(f"outcome: {outcome}")
+if outcome in event:
+  print(f"{outcome} part of event")
+else:
+  print(f"outcome not part of event")
+
+---------------------------------------------------------------------------------------------------------
+
+#program 4
+
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+data=load_iris()
+X=data.data
+y=data.target
+X_train, X_test, y_train, y_test= train_test_split(X,y,test_size=0.3,random_state=32)
+knn=KNeighborsClassifier(n_neighbors=3)
+knn.fit(X_train,y_train)
+y_pred=knn.predict(X_test)
+accuracy =accuracy_score(y_test,y_pred)
+print(f"accuracy : {accuracy*100:.2f}")
+print("Correct predictions: ")
+for i in range(len(y_test)):
+  if y_test[i]==y_pred[i]:
+    print(f"actual : {data.target_names[y_test[i]]} and Predicted : {data.target_names[y_pred[i]]}")
+print("Incorrect predictions: ")
+for i in range(len(y_test)):
+  if y_test[i]!=y_pred[i]:
+    print(f"actual : {data.target_names[y_test[i]]} and Predicted : {data.target_names[y_pred[i]]}")
+
+------------------------------------------------------------------------------------------------------------
+
+#program 5
+
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.cluster import KMeans
+from sklearn.mixture import GaussianMixture
+from sklearn.metrics import silhouette_score, adjusted_rand_score
+import matplotlib.pyplot as plt
+data=load_iris()
+X=data.data
+true_labels=data.target
+kmeans=KMeans(n_clusters=3,random_state=42)
+kmeans_labels=kmeans.fit_predict(X)
+em=GaussianMixture(n_components=3,random_state=42)
+em_labels=em.fit_predict(X)
+kmeans_silhouette=silhouette_score(X,kmeans_labels)
+em_silhouette=silhouette_score(X,em_labels)
+kmeans_ari=adjusted_rand_score(true_labels,kmeans_labels)
+em_ari=adjusted_rand_score(true_labels,em_labels)
+print(f"K-Means Silhouette Score: {kmeans_silhouette}")
+print(f"EM Silhouette Score: {em_silhouette}")
+print(f"K-Means Adjusted Rand Index: {kmeans_ari}")
+print(f"EM Adjusted Rand Index: {em_ari}")
+plt.scatter(X[:,0],X[:,1],c=kmeans_labels,cmap="coolwarm")
+plt.title("K-means Clustering")
+plt.show()
+plt.scatter(X[:,0],X[:,1],c=em_labels,cmap="coolwarm")
+plt.title("Em clustering")
+plt.show()
+
+---------------------------------------------------------------------------------------------
+
+#program 6
+
+import pygad
+import numpy as np
+def fitness_function(ga_instance, solution, solution_id):
+  x=solution[0]
+  return -(x**2-4*x+3)
+ga_instance= pygad.GA(
+    num_generations=50,
+    num_parents_mating=4,
+    fitness_func=fitness_function,
+    sol_per_pop=10,
+    num_genes=1,
+    gene_type=float,
+    gene_space=[-10,10]
+)
+ga_instance.run()
+solution, solution_fitness, solution_id=ga_instance.best_solution()
+print(f"Best Solution: x={solution[0]}, Fitness={solution_fitness}")
+
+---------------------------------------------------------------------------------------------
+
+#program 7
+
+from suprise import SVD, Dataset, Reader
+from surprise.model_selection import train_test_split
+from suprise import accuracy
+data=Dataset.load_builtin('ml-100k')
+trainset, testset= train_test_split(data, test_size=0.2)
+svd=SVD()
+svd.fit(trainset)
+predictions=svd.test(testset)
+rmse=accuracy.rmse(predictions)
+print(f"RMSE: {rmse}")
+
+---------------------------------------------------------------------------------------------
+
+#program 8
+
+import random
+corpus="I love programming. It is fun. And I love solving problems"
+tokens=corpus.lower().split()
+bigrams=[]
+for i in range(len(tokens)-1):
+  bigrams.append((tokens[i],tokens[i+1]))
+def gen_sent(start_word,length=5):
+  sentence=[start_word]
+  for j in range(length-1):
+    next_words=[]
+    for w1,w2 in bigrams:
+      if w1==sentence[-1]:
+        next_words.append(w2)
+    if not next_words:
+      break
+    sentence.append(random.choice(next_words))
+  return " ".join(sentence)
+print(gen_sent("it"))
+
+---------------------------------------------------------------------------------------------
+
+#program 9
+
+import networkx as nx
+import matplotlib.pyplot as plt
+G = nx.DiGraph()
+# Simple encoder & decoder layers
+enc = ["Enc1", "Enc2", "Enc3", "Enc4"]
+dec = ["Dec1", "Dec2", "Dec3", "Dec4"]
+G.add_nodes_from(enc + dec)
+# Encoder → Encoder, Decoder → Decoder
+for i in range(3):
+G.add_edge(enc[i], enc[i+1])
+G.add_edge(dec[i], dec[i+1])
+# Attention: every encoder connects to every decoder
+for e in enc:
+for d in dec:
+G.add_edge(e, d)
+# Positions for drawing
+pos = {n: (0, 4-i) for i, n in enumerate(enc)}
+pos.update({n: (3, 4-i) for i, n in enumerate(dec)})
+nx.draw(G, pos, with_labels=True, node_size=1500, node_color="lightblue", arrows=True)
+plt.title("Simple Transformer Encoder–Decoder Diagram")
+plt.show()
+
